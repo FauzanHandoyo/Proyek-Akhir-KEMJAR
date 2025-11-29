@@ -1,0 +1,34 @@
+# Node dependencies
+node_modules/
+
+# Build outputs
+/dist/
+FE/dist/
+.vite/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+
+# Coverage & reports
+coverage/
+
+# Environment files (jangan commit rahasia)
+.env
+.env.*
+
+# Editor & system
+.vscode/
+.DS_Store
+.idea/
+*.swp
+
+# Optional locks (hapus jika ingin dikomit)
+# package-lock.json
+# pnpm-lock.yaml
+# yarn.lock
+
+# Misc
+*.tgz

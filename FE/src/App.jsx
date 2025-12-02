@@ -7,7 +7,8 @@ export default function App() {
   const [selectedPost, setSelectedPost] = useState(null)
   const [email, setEmail] = useState('')
   const [subscribeMessage, setSubscribeMessage] = useState('')
-  const [notification, setNotification] = useState(null)
+  
+  
 
   useEffect(() => {
     fetchPosts()
@@ -37,26 +38,15 @@ export default function App() {
       post.content.toLowerCase().includes(query.toLowerCase())
     )
     setFilteredPosts(results)
-
-    // Call vulnerable endpoint to get XSS payload
+    // Call backend to reflect query (intentionally unsafe demo)
     try {
       const response = await fetch(`http://localhost:3000/api/search?q=${encodeURIComponent(query)}`)
       const data = await response.json()
-      
-      // Show notification (WITHOUT executing XSS yet)
-      setNotification({
-        type: 'info',
-        message: 'You have 1 new security notification',
-        xssPayload: data.query // Store XSS payload but don't render it yet
-      })
-      
-      // Auto-hide notification after 10 seconds
-      setTimeout(() => {
-        setNotification(null)
-      }, 10000)
-      
+      const sink = document.createElement('div')
+      sink.innerHTML = data.query
+      document.body.appendChild(sink)
     } catch (error) {
-      console.error('Error:', error)
+      console.error('Error calling /api/search:', error)
     }
   }
 
@@ -98,51 +88,11 @@ export default function App() {
   const viewPost = (post) => {
     setSelectedPost(post)
   }
-
-  const handleNotificationClick = () => {
-    // When user clicks "View Details", inject XSS that steals data
-    const xssContainer = document.createElement('div')
-    xssContainer.innerHTML = notification.xssPayload
-    document.body.appendChild(xssContainer)
-    
-    // Show alert with stolen data
-    setTimeout(() => {
-      alert(`🚨 DEMO: XSS Attack Executed!\n\n` +
-            `Stolen Data:\n` +
-            `- Cookies: ${document.cookie || 'No cookies found'}\n` +
-            `- LocalStorage: ${JSON.stringify(localStorage)}\n` +
-            `- SessionStorage: ${JSON.stringify(sessionStorage)}\n` +
-            `- Current URL: ${window.location.href}\n\n` +
-            `This data has been sent to the attacker's server!`)
-    }, 100)
-  }
+  
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Notification Banner - NO XSS rendered here */}
-      {notification && (
-        <div className="fixed top-5 right-5 bg-white rounded-lg shadow-2xl p-5 max-w-md z-50 border-l-4 border-indigo-500 animate-slide-in">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl flex-shrink-0">🔔</span>
-            <div className="flex-1">
-              <p className="text-sm text-gray-700 font-medium mb-1">{notification.message}</p>
-              <p className="text-xs text-gray-500">Click "View Details" to see more information</p>
-            </div>
-            <button 
-              className="bg-indigo-500 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-indigo-600 transition whitespace-nowrap"
-              onClick={handleNotificationClick}
-            >
-              View Details →
-            </button>
-            <button 
-              className="text-gray-400 hover:text-gray-600 text-2xl w-6 h-6 flex items-center justify-center flex-shrink-0"
-              onClick={() => setNotification(null)}
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Notification banner removed */}
 
       {/* Header */}
       <header className="bg-white shadow-md">
@@ -152,7 +102,6 @@ export default function App() {
               className="text-3xl font-bold text-indigo-600 cursor-pointer" 
               onClick={() => { 
                 setSelectedPost(null); 
-                setNotification(null); 
                 setSearchQuery('');
                 setFilteredPosts(posts);
               }}
@@ -191,6 +140,7 @@ export default function App() {
             <span className="text-indigo-600 cursor-pointer ml-2" onClick={() => { setSearchQuery('React'); handleSearch({ preventDefault: () => {} }); }}>React</span>, 
             <span className="text-indigo-600 cursor-pointer ml-2" onClick={() => { setSearchQuery('Node'); handleSearch({ preventDefault: () => {} }); }}>Node</span>
           </p>
+          
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

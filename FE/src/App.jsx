@@ -38,13 +38,13 @@ export default function App() {
       post.content.toLowerCase().includes(query.toLowerCase())
     )
     setFilteredPosts(results)
-    // Call backend to reflect query (intentionally unsafe demo)
+    // Call backend for safe search response (no unsafe reflection)
     try {
       const response = await fetch(`http://localhost:3000/api/search?q=${encodeURIComponent(query)}`)
       const data = await response.json()
-      const sink = document.createElement('div')
-      sink.innerHTML = data.query
-      document.body.appendChild(sink)
+      // Do NOT inject HTML from user input; if needed, render as plain text
+      // Optionally, display safe query string somewhere in the UI
+      // Example: no-op here to avoid any XSS sink
     } catch (error) {
       console.error('Error calling /api/search:', error)
     }

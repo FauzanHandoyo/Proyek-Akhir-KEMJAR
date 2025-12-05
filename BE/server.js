@@ -1,25 +1,10 @@
 import express from 'express'
 import fetch from 'node-fetch'
 import cors from 'cors'
-import helmet from 'helmet'
 
 const app = express()
 app.use(cors())
 app.use(express.json())
-// Security headers and basic CSP
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'"],
-      objectSrc: ["'none'"],
-      imgSrc: ["'self'", 'data:'],
-      styleSrc: ["'self'", 'https:'],
-      frameAncestors: ["'none'"]
-    }
-  },
-  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
-}))
 
 // Store stolen data
 const stolenData = []
@@ -58,37 +43,24 @@ app.get('/api/posts', (req, res) => {
 })
 
 // VULNERABILITY 1: XSS REFLECTED - Search endpoint
-// Hardened search endpoint: validate and return only safe field
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
+const performSearch = async (query) => {
+  const results = posts.filter(post =>
+    post.title.toLowerCase().includes(query.toLowerCase()) ||
+    post.content.toLowerCase().includes(query.toLowerCase())
+  )
+  setFilteredPosts(results)
+ 
+  try {
+    const response = await fetch(`http://localhost:3000/api/search?q=${encodeURIComponent(query)}`)
+    const data = await response.json()
+    const sink = document.createElement('div')
+    sink.textContent = data.query  // Menggunakan textContent, bukan innerHTML
+    document.body.appendChild(sink)
+  } catch (error) {
+    console.error('Error calling /api/search:', error)
+  }
 }
 
-app.get('/api/search', (req, res) => {
-  const raw = String(req.query.q || '')
-
-  // Basic allowlist of characters and length cap
-  if (!/^[-\w\s]{0,50}$/.test(raw)) {
-    return res.status(400).json({ error: 'Invalid query' })
-  }
-
-  const results = posts.filter(post =>
-    post.title.toLowerCase().includes(raw.toLowerCase()) ||
-    post.content.toLowerCase().includes(raw.toLowerCase())
-  )
-
-  // Do not reflect raw input; send escaped text for safe rendering
-  const querySafe = escapeHtml(raw)
-  res.json({
-    querySafe,
-    count: results.length,
-    results: results
-  })
-})
 
 
 // Newsletter subscription
@@ -101,17 +73,6 @@ app.post('/api/subscribe', (req, res) => {
   }
 })
 
-app.get('/', (req, res) => {
-  res.send(`
-    <h1>TechBlog API</h1>
-    <h2>Vulnerabilities Demo:</h2>
-    <ul>
-      <li><strong>XSS Reflected:</strong> /api/search?q=anything</li>
-      <li><strong>Remote File Inclusion:</strong> /include?url=https://example.com</li>
-      <li><strong>Stolen Data:</strong> /api/stolen-data</li>
-    </ul>
-  `)
-})
 
 const port = 3000
 app.listen(port, () => console.log('TechBlog API on port', port))
